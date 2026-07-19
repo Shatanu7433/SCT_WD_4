@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jotlist — To-Do</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --paper:#fdf8ef;
+  --paper-2:#f7efdd;
+  --line:#e8ddc4;
+  --ink:#2b2620;
+  --ink-dim:#8c8272;
+  --coral:#ff6b4a;
+  --sage:#7c9473;
+  --amber:#f2b705;
+  --white:#ffffff;
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  min-height:100vh;
+  background:
+    repeating-linear-gradient(var(--paper) 0 34px, var(--line) 34px 35px),
+    var(--paper);
+  color:var(--ink);
+  font-family:'Inter',sans-serif;
+  display:flex;
+  justify-content:center;
+  padding:56px 18px 80px;
+}
+
+.stage{
+  width:100%;
+  max-width:640px;
+}
+
+.header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:8px;
+}
+
+.logo{
+  font-family:'Kalam',cursive;
+  font-weight:700;
+  font-size:32px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  transform:rotate(-1.5deg);
+}
+
+.pin{
+  width:14px;
+  height:14px;
+  border-radius:50%;
+  background:var(--coral);
+  box-shadow:0 2px 4px rgba(0,0,0,0.25);
+}
+
+.date-today{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  color:var(--ink-dim);
+  letter-spacing:0.04em;
+}
+
+.subtitle{
+  font-family:'Inter',sans-serif;
+  font-size:13.5px;
+  color:var(--ink-dim);
+  margin-bottom:30px;
+}
+
+.add-card{
+  background:var(--white);
+  border:2px solid var(--ink);
+  border-radius:14px;
+  padding:20px;
+  box-shadow:5px 5px 0 rgba(43,38,32,0.9);
+  margin-bottom:34px;
+  position:relative;
+  transform:rotate(-0.4deg);
+}
+
+.tape{
+  position:absolute;
+  top:-12px;
+  left:50%;
+  transform:translateX(-50%) rotate(-2deg);
+  width:90px;
+  height:24px;
+  background:rgba(242,183,5,0.55);
+  border:1px solid rgba(43,38,32,0.15);
+}
+
+.add-row{
+  display:flex;
+  gap:10px;
+  margin-bottom:12px;
+}
+
+.text-input{
+  flex:1;
+  font-family:'Kalam',cursive;
+  font-size:17px;
+  border:none;
+  border-bottom:2px dashed var(--line);
+  padding:8px 2px;
+  background:transparent;
+  color:var(--ink);
+}
+
+.text-input:focus{
+  outline:none;
+  border-bottom-color:var(--coral);
+}
+
+.text-input::placeholder{
+  color:var(--ink-dim);
+  font-family:'Kalam',cursive;
+}
+
+.meta-row{
+  display:flex;
+  align-items:center;
+  gap:14px;
+  flex-wrap:wrap;
+}
+
+.field-group{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  font-family:'JetBrains Mono',monospace;
+  font-size:11.5px;
+  color:var(--ink-dim);
+}
+
+.field-group input{
+  font-family:'JetBrains Mono',monospace;
+  font-size:12px;
+  border:1px solid var(--line);
+  border-radius:6px;
+  padding:6px 8px;
+  color:var(--ink);
+  background:var(--paper-2);
+}
+
+.field-group input:focus{
+  outline:none;
+  border-color:var(--coral);
+}
+
+.priority-group{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  margin-left:auto;
+}
+
+.priority-label{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11px;
+  color:var(--ink-dim);
+}
+
+.priority-dot{
+  width:20px;
+  height:20px;
+  border-radius:50%;
+  border:2px solid var(--ink);
+  cursor:pointer;
+  opacity:0.35;
+  transition:opacity 0.2s ease, transform 0.15s ease;
+}
+
+.priority-dot:hover{transform:scale(1.1);}
+.priority-dot.active{opacity:1;}
+.priority-dot[data-p="low"]{background:var(--sage);}
+.priority-dot[data-p="med"]{background:var(--amber);}
+.priority-dot[data-p="high"]{background:var(--coral);}
+
+.add-btn{
+  width:100%;
+  margin-top:14px;
+  font-family:'Kalam',cursive;
+  font-weight:700;
+  font-size:16px;
+  color:var(--white);
+  background:var(--ink);
+  border:none;
+  border-radius:10px;
+  padding:12px;
+  cursor:pointer;
+  transition:transform 0.12s ease, background 0.2s ease;
+}
+
+.add-btn:hover{
+  background:var(--coral);
+  transform:translateY(-2px);
+}
+
+.filters{
+  display:flex;
+  gap:8px;
+  margin-bottom:20px;
+}
+
+.filter-tab{
+  font-family:'JetBrains Mono',monospace;
+  font-size:11.5px;
+  letter-spacing:0.04em;
+  text-transform:uppercase;
+  color:var(--ink-dim);
+  background:var(--paper-2);
+  border:1px solid var(--line);
+  border-radius:100px;
+  padding:8px 16px;
+  cursor:pointer;
+  transition:background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.filter-tab.active{
+  background:var(--ink);
+  color:var(--paper);
+  border-color:var(--ink);
+}
+
+.task-list{
+  display:flex;
+  flex-direction:column;
+  gap:16px;
+}
+
+.task-card{
+  display:flex;
+  align-items:flex-start;
+  gap:14px;
+  background:var(--white);
+  border:2px solid var(--ink);
+  border-left-width:7px;
+  border-radius:12px;
+  padding:16px 16px;
+  box-shadow:4px 4px 0 rgba(43,38,32,0.85);
+  transition:transform 0.15s ease, opacity 0.3s ease;
+  animation:slidein 0.25s ease;
+}
+
+.task-card:nth-child(3n+1){transform:rotate(-0.6deg);}
+.task-card:nth-child(3n+2){transform:rotate(0.5deg);}
+.task-card:nth-child(3n){transform:rotate(-0.2deg);}
+
+.task-card:hover{
+  transform:translateY(-2px) rotate(0deg);
+}
+
+.task-card[data-priority="low"]{border-left-color:var(--sage);}
+.task-card[data-priority="med"]{border-left-color:var(--amber);}
+.task-card[data-priority="high"]{border-left-color:var(--coral);}
+
+@keyframes slidein{
+  from{opacity:0;transform:translateY(8px);}
+  to{opacity:1;}
+}
+
+.check-circle{
+  width:24px;
+  height:24px;
+  min-width:24px;
+  border-radius:50%;
+  border:2.5px solid var(--ink);
+  background:transparent;
+  cursor:pointer;
+  position:relative;
+  margin-top:2px;
+}
+
+.check-circle svg{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  stroke:var(--white);
+  stroke-width:3;
+  fill:none;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+  stroke-dasharray:20;
+  stroke-dashoffset:20;
+  transition:stroke-dashoffset 0.25s ease;
+}
+
+.task-card.done .check-circle{
+  background:var(--sage);
+  border-color:var(--sage);
+}
+
+.task-card.done .check-circle svg{
+  stroke-dashoffset:0;
+}
+
+.task-body{
+  flex:1;
+  min-width:0;
+}
+
+.task-text{
+  font-family:'Kalam',cursive;
+  font-size:17px;
+  line-height:1.4;
+  word-break:break-word;
+  outline:none;
+}
+
+.task-card.done .task-text{
+  color:var(--ink-dim);
+  text-decoration:line-through;
+  text-decoration-color:var(--coral);
+}
+
+.task-meta{
+  display:flex;
+  gap:8px;
+  margin-top:8px;
+  flex-wrap:wrap;
+}
+
+.meta-chip{
+  font-family:'JetBrains Mono',monospace;
+  font-size:10.5px;
+  color:var(--ink-dim);
+  background:var(--paper-2);
+  border:1px solid var(--line);
+  border-radius:100px;
+  padding:4px 9px;
+}
+
+.task-actions{
+  display:flex;
+  gap:6px;
+  opacity:0;
+  transition:opacity 0.2s ease;
+}
+
+.task-card:hover .task-actions{
+  opacity:1;
+}
+
+.icon-btn{
+  width:28px;
+  height:28px;
+  border:1px solid var(--line);
+  background:var(--paper-2);
+  border-radius:7px;
+  cursor:pointer;
+  font-size:13px;
+  color:var(--ink-dim);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  transition:border-color 0.2s ease, color 0.2s ease;
+}
+
+.icon-btn:hover{
+  border-color:var(--ink);
+  color:var(--ink);
+}
+
+.icon-btn.delete:hover{
+  border-color:var(--coral);
+  color:var(--coral);
+}
+
+.empty-state{
+  text-align:center;
+  padding:50px 20px;
+  color:var(--ink-dim);
+}
+
+.empty-state .emoji{
+  font-size:38px;
+  margin-bottom:14px;
+}
+
+.empty-state p{
+  font-family:'Kalam',cursive;
+  font-size:17px;
+}
+
+.follow-btn{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  margin-top:36px;
+  padding:14px 26px;
+  border-radius:100px;
+  font-family:'Kalam',cursive;
+  font-weight:700;
+  font-size:16px;
+  color:var(--white);
+  background:var(--coral);
+  border:2px solid var(--ink);
+  box-shadow:4px 4px 0 rgba(43,38,32,0.9);
+  transition:transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.follow-btn svg{
+  width:17px;
+  height:17px;
+}
+
+.follow-btn:hover{
+  transform:translate(-2px,-2px);
+  box-shadow:6px 6px 0 rgba(43,38,32,0.9);
+}
+
+.follow-btn:active{
+  transform:translate(0,0);
+  box-shadow:2px 2px 0 rgba(43,38,32,0.9);
+}
+
+@media (max-width:480px){
+  .add-row{flex-direction:column;}
+  .priority-group{margin-left:0;}
+}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="header">
+    <div class="logo"><span class="pin"></span>Jotlist</div>
+    <span class="date-today" id="todayLabel"></span>
+  </div>
+  <p class="subtitle">Add it, date it, check it off.</p>
+
+  <div class="add-card">
+    <div class="tape"></div>
+    <div class="add-row">
+      <input type="text" class="text-input" id="taskInput" placeholder="What needs doing?">
+    </div>
+    <div class="meta-row">
+      <div class="field-group">
+        📅 <input type="date" id="dateInput">
+      </div>
+      <div class="field-group">
+        ⏰ <input type="time" id="timeInput">
+      </div>
+      <div class="priority-group">
+        <span class="priority-label">PRIORITY</span>
+        <div class="priority-dot" data-p="low" title="Low"></div>
+        <div class="priority-dot active" data-p="med" title="Medium"></div>
+        <div class="priority-dot" data-p="high" title="High"></div>
+      </div>
+    </div>
+    <button class="add-btn" id="addBtn">+ Add Task</button>
+  </div>
+
+  <div class="filters">
+    <button class="filter-tab active" data-filter="all">All</button>
+    <button class="filter-tab" data-filter="active">Active</button>
+    <button class="filter-tab" data-filter="done">Done</button>
+  </div>
+
+  <div class="task-list" id="taskList"></div>
+
+  <a href="https://www.instagram.com/shikon_kanji_?igsh=MXB0ZHpjOHpxaWdscQ==" target="_blank" rel="noopener" class="follow-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="0.6" fill="currentColor" stroke="none"/></svg>
+    Like it? Follow me
+  </a>
+</div>
+
+<script>
+const STORAGE_KEY = 'jotlist-tasks';
+
+const taskInput = document.getElementById('taskInput');
+const dateInput = document.getElementById('dateInput');
+const timeInput = document.getElementById('timeInput');
+const addBtn = document.getElementById('addBtn');
+const taskList = document.getElementById('taskList');
+const priorityDots = document.querySelectorAll('.priority-dot');
+const filterTabs = document.querySelectorAll('.filter-tab');
+const todayLabel = document.getElementById('todayLabel');
+
+let selectedPriority = 'med';
+let currentFilter = 'all';
+let tasks = loadTasks();
+
+function loadTasks(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e){
+    return [];
+  }
+}
+
+function saveTasks(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+  } catch (e){}
+}
+
+function setToday(){
+  const now = new Date();
+  todayLabel.textContent = now.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+}
+
+function formatDate(d){
+  if(!d) return null;
+  const dt = new Date(d + 'T00:00:00');
+  return dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+}
+
+function formatTime(t){
+  if(!t) return null;
+  const [h, m] = t.split(':');
+  const hour = parseInt(h, 10);
+  const suffix = hour >= 12 ? 'PM' : 'AM';
+  const h12 = ((hour + 11) % 12) + 1;
+  return `${h12}:${m} ${suffix}`;
+}
+
+priorityDots.forEach(dot => {
+  dot.addEventListener('click', () => {
+    priorityDots.forEach(d => d.classList.remove('active'));
+    dot.classList.add('active');
+    selectedPriority = dot.dataset.p;
+  });
+});
+
+filterTabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    filterTabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    currentFilter = tab.dataset.filter;
+    render();
+  });
+});
+
+function addTask(){
+  const text = taskInput.value.trim();
+  if(!text) return;
+
+  tasks.push({
+    id: Date.now(),
+    text,
+    date: dateInput.value,
+    time: timeInput.value,
+    priority: selectedPriority,
+    completed: false
+  });
+
+  taskInput.value = '';
+  dateInput.value = '';
+  timeInput.value = '';
+  saveTasks();
+  render();
+  taskInput.focus();
+}
+
+addBtn.addEventListener('click', addTask);
+taskInput.addEventListener('keydown', e => {
+  if(e.key === 'Enter') addTask();
+});
+
+function toggleComplete(id){
+  const task = tasks.find(t => t.id === id);
+  if(task) task.completed = !task.completed;
+  saveTasks();
+  render();
+}
+
+function deleteTask(id){
+  tasks = tasks.filter(t => t.id !== id);
+  saveTasks();
+  render();
+}
+
+function startEdit(id, textEl){
+  textEl.contentEditable = 'true';
+  textEl.focus();
+  const range = document.createRange();
+  range.selectNodeContents(textEl);
+  const sel = window.getSelection();
+  sel.removeAllRanges();
+  sel.addRange(range);
+
+  const finish = () => {
+    textEl.contentEditable = 'false';
+    const task = tasks.find(t => t.id === id);
+    if(task){
+      const newText = textEl.textContent.trim();
+      task.text = newText || task.text;
+      saveTasks();
+    }
+    render();
+  };
+
+  textEl.addEventListener('blur', finish, { once: true });
+  textEl.addEventListener('keydown', e => {
+    if(e.key === 'Enter'){
+      e.preventDefault();
+      textEl.blur();
+    }
+  });
+}
+
+function getFilteredTasks(){
+  if(currentFilter === 'active') return tasks.filter(t => !t.completed);
+  if(currentFilter === 'done') return tasks.filter(t => t.completed);
+  return tasks;
+}
+
+function render(){
+  const filtered = [...getFilteredTasks()].sort((a, b) => a.completed - b.completed);
+
+  if(filtered.length === 0){
+    taskList.innerHTML = `
+      <div class="empty-state">
+        <div class="emoji">📝</div>
+        <p>${tasks.length === 0 ? 'No tasks yet — add one above!' : 'Nothing here.'}</p>
+      </div>
+    `;
+    return;
+  }
+
+  taskList.innerHTML = '';
+  filtered.forEach(task => {
+    const card = document.createElement('div');
+    card.className = `task-card${task.completed ? ' done' : ''}`;
+    card.dataset.priority = task.priority;
+
+    const dateStr = formatDate(task.date);
+    const timeStr = formatTime(task.time);
+
+    card.innerHTML = `
+      <button class="check-circle">
+        <svg viewBox="0 0 24 24"><polyline points="5 13 10 18 19 7"></polyline></svg>
+      </button>
+      <div class="task-body">
+        <div class="task-text">${task.text}</div>
+        <div class="task-meta">
+          ${dateStr ? `<span class="meta-chip">📅 ${dateStr}</span>` : ''}
+          ${timeStr ? `<span class="meta-chip">⏰ ${timeStr}</span>` : ''}
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="icon-btn edit-btn">✎</button>
+        <button class="icon-btn delete">✕</button>
+      </div>
+    `;
+
+    card.querySelector('.check-circle').addEventListener('click', () => toggleComplete(task.id));
+    card.querySelector('.delete').addEventListener('click', () => deleteTask(task.id));
+    const textEl = card.querySelector('.task-text');
+    card.querySelector('.edit-btn').addEventListener('click', () => startEdit(task.id, textEl));
+
+    taskList.appendChild(card);
+  });
+}
+
+setToday();
+render();
+</script>
+
+</body>
+</html>
